@@ -69,6 +69,8 @@ See the [architecture](docs/architecture/overview.md),
 [development](docs/development/README.md) guides. Public APIs are alpha and may change before a
 stable release.
 
+See the [changelog](CHANGELOG.md) for release history.
+
 ## Local checks
 
 ```bash
