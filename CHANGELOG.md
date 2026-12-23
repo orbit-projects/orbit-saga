@@ -8,3 +8,4 @@ Notable changes to `orbit-saga` are recorded here.
   scans, stable idempotency keys, and optimistic compare-and-swap state transitions.
 - Documented delivery as at least once. Side effects must be idempotent; exactly-once execution and
   distributed ACID transactions are not provided.
+- Documented the supported Python 3.11–3.14 range.
