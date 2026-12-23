@@ -68,6 +68,7 @@ See the [architecture](docs/architecture/overview.md),
 [operations and recovery](docs/operations/README.md), [security](docs/security/overview.md), and
 [development](docs/development/README.md) guides. Public APIs are alpha and may change before a
 stable release.
+The package supports Python 3.11 through 3.14.
 
 See the [changelog](CHANGELOG.md) for release history.
 
