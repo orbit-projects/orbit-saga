@@ -5,7 +5,10 @@ compensation. It is a capability package: Core remains responsible for applicati
 dependency injection, while a separately installed store adapter owns persistence.
 
 ```bash
-python -m pip install orbit-saga orbit-saga-sql orbit-sql orbit-sql-sqlite
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install \
+  -e ./orbit-core -e ./orbit-saga -e ./orbit-saga-sql \
+  -e ./orbit-data -e ./orbit-sql -e ./orbit-sql-sqlite
 ```
 
 ```python
