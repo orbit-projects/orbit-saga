@@ -116,7 +116,10 @@ class SagaCoordinator:
         if snapshot.status is SagaStatus.COMPENSATION_REQUIRED:
             snapshot = await self._save(snapshot, status=SagaStatus.COMPENSATING)
         if snapshot.status is SagaStatus.COMPENSATING:
-            return await self._compensate(definition, snapshot)
+            snapshot = await self._compensate(definition, snapshot)
+            if snapshot.status is SagaStatus.COMPENSATION_REQUIRED:
+                raise SagaExecutionError(snapshot.saga_id, snapshot.status)
+            return snapshot
 
         while snapshot.next_step < len(definition.steps):
             step = definition.steps[snapshot.next_step]
