@@ -324,6 +324,7 @@ async def test_recovery_worker_ignores_unknown_revisions_without_mutating_state(
 @pytest.mark.asyncio
 async def test_recovery_worker_counts_failed_compensation_as_failed() -> None:
     """A compensation retry that remains required must not be reported as resumed."""
+
     async def action(_data, _context):
         return {"reservation": "r-1"}
 
@@ -342,9 +343,7 @@ async def test_recovery_worker_counts_failed_compensation_as_failed() -> None:
         outputs=({"reservation": "r-1"},),
     )
     await store.create(pending)
-    compensation_required = replace(
-        pending, version=1, status=SagaStatus.COMPENSATION_REQUIRED
-    )
+    compensation_required = replace(pending, version=1, status=SagaStatus.COMPENSATION_REQUIRED)
     await store.save(compensation_required, expected_version=0)
     worker = SagaRecoveryWorker(
         SagaCoordinator(store),
