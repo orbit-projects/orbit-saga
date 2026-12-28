@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -318,6 +319,45 @@ async def test_recovery_worker_ignores_unknown_revisions_without_mutating_state(
 
     assert report.unknown_definitions == 1
     assert await store.get(pending.saga_id) == pending
+
+
+@pytest.mark.asyncio
+async def test_recovery_worker_counts_failed_compensation_as_failed() -> None:
+    """A compensation retry that remains required must not be reported as resumed."""
+    async def action(_data, _context):
+        return {"reservation": "r-1"}
+
+    async def compensate(_data, _output, _context):
+        raise RuntimeError("private provider detail")
+
+    definition = SagaDefinition("stuck_compensation", (SagaStep("reserve", action, compensate),))
+    store = InMemorySagaStore()
+    pending = SagaSnapshot(
+        saga_id=uuid4(),
+        definition=definition.name,
+        revision=definition.revision,
+        idempotency_key="stuck-compensation-key",
+        status=SagaStatus.PENDING,
+        input={},
+        outputs=({"reservation": "r-1"},),
+    )
+    await store.create(pending)
+    compensation_required = replace(
+        pending, version=1, status=SagaStatus.COMPENSATION_REQUIRED
+    )
+    await store.save(compensation_required, expected_version=0)
+    worker = SagaRecoveryWorker(
+        SagaCoordinator(store),
+        store,
+        {(definition.name, definition.revision): definition},
+    )
+
+    report = await worker.run_once()
+
+    assert report.failed == 1
+    assert report.resumed == 0
+    saved = await store.get(pending.saga_id)
+    assert saved is not None and saved.status is SagaStatus.COMPENSATION_REQUIRED
 
 
 @pytest.mark.asyncio

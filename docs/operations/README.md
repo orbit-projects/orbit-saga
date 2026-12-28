@@ -21,7 +21,8 @@ application lifecycle and close the database only after in-flight saga work has 
 
 The worker polls bounded pages and retries incomplete states, including failed compensation. It does
 not lease rows: duplicate scans are expected, and compare-and-swap rejects stale transitions. This
-does not provide exactly-once behavior or protect a non-idempotent remote side effect. Tune polling
+does not provide exactly-once behavior or protect a non-idempotent remote side effect. A compensation
+that remains incomplete is counted as failed work and appears in the generic recovery warning. Tune polling
 to avoid hammering an unhealthy dependency and provide operator alerting for persistent failures.
 
 ## Bounds and availability
