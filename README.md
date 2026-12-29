@@ -4,12 +4,8 @@
 compensation. It is a capability package: Core remains responsible for application lifecycle and
 dependency injection, while a separately installed store adapter owns persistence.
 
-```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install \
-  -e ./orbit-core -e ./orbit-saga -e ./orbit-saga-sql \
-  -e ./orbit-data -e ./orbit-sql -e ./orbit-sql-sqlite
-```
+Install Orbit Core, the saga packages, and the selected SQL adapter from the package sources
+configured for your application.
 
 ```python
 from orbit import Application, ApplicationConfig
