@@ -244,6 +244,51 @@ async def test_state_bounds_and_store_capacity_are_enforced() -> None:
         await coordinator.start(definition, {}, idempotency_key="two")
 
 
+def test_saga_identifiers_reject_invalid_unicode() -> None:
+    surrogate = chr(0xD800)
+
+    async def action(_data, _context):
+        return {}
+
+    async def compensate(_data, _output, _context):
+        return None
+
+    step = SagaStep("work", action, compensate)
+    with pytest.raises(ValueError, match="revision"):
+        SagaDefinition("unicode", (step,), revision=surrogate)
+    with pytest.raises(ValueError, match="revision"):
+        SagaSnapshot(
+            saga_id=uuid4(),
+            definition="unicode",
+            revision=surrogate,
+            idempotency_key="valid-key",
+            status=SagaStatus.PENDING,
+            input={},
+        )
+    with pytest.raises(ValueError, match="idempotency_key"):
+        SagaSnapshot(
+            saga_id=uuid4(),
+            definition="unicode",
+            revision="1",
+            idempotency_key=surrogate,
+            status=SagaStatus.PENDING,
+            input={},
+        )
+
+
+def test_persisted_state_rejects_invalid_unicode_as_validation_error() -> None:
+    with pytest.raises(ValueError, match="valid Unicode"):
+        SagaSnapshot.from_state_json(
+            saga_id=uuid4(),
+            definition="unicode",
+            revision="1",
+            idempotency_key="valid-key",
+            status=SagaStatus.PENDING,
+            state_json=chr(0xD800),
+            version=0,
+        )
+
+
 def test_snapshot_representation_does_not_reveal_input_or_idempotency_key() -> None:
     snapshot = SagaSnapshot(
         saga_id=uuid4(),

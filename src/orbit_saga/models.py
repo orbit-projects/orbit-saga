@@ -30,6 +30,15 @@ MAX_STEPS = 128
 JSONValue: TypeAlias = None | bool | int | float | str | list[Any] | dict[str, Any]
 
 
+def _is_valid_unicode(value: str) -> bool:
+    """Return whether a string can be encoded as UTF-8 without replacement."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 class SagaStatus(StrEnum):
     """Durable lifecycle states for one saga instance."""
 
@@ -97,6 +106,7 @@ class SagaDefinition:
             not isinstance(self.revision, str)
             or not 1 <= len(self.revision) <= 64
             or any(ord(char) < 33 or ord(char) == 127 for char in self.revision)
+            or not _is_valid_unicode(self.revision)
         ):
             raise ValueError("Saga revision must be 1 to 64 printable non-space characters.")
         steps = tuple(self.steps)
@@ -133,6 +143,7 @@ class SagaSnapshot:
             not isinstance(self.revision, str)
             or not 1 <= len(self.revision) <= 64
             or any(ord(char) < 33 or ord(char) == 127 for char in self.revision)
+            or not _is_valid_unicode(self.revision)
         ):
             raise ValueError("revision must be 1 to 64 printable non-space characters.")
         _validate_idempotency_key(self.idempotency_key)
@@ -187,7 +198,9 @@ class SagaSnapshot:
         version: int,
     ) -> SagaSnapshot:
         """Parse and validate bounded durable JSON returned by a trusted SagaStore adapter."""
-        if not isinstance(state_json, str) or len(state_json.encode("utf-8")) > MAX_STATE_BYTES:
+        if not isinstance(state_json, str) or not _is_valid_unicode(state_json):
+            raise ValueError("Persisted saga state must contain valid Unicode JSON.")
+        if len(state_json.encode("utf-8")) > MAX_STATE_BYTES:
             raise ValueError("Persisted saga state exceeds its configured byte limit.")
         try:
             value = json.loads(
@@ -245,6 +258,7 @@ def _validate_idempotency_key(value: object) -> None:
         not isinstance(value, str)
         or not 1 <= len(value) <= 255
         or any(ord(char) < 33 or ord(char) == 127 for char in value)
+        or not _is_valid_unicode(value)
     ):
         raise ValueError("idempotency_key must be 1 to 255 printable non-space characters.")
 
