@@ -4,6 +4,8 @@ Notable changes to `orbit-saga` are recorded here.
 
 ## Unreleased
 
+- Remove the sibling-checkout install instructions from the README.
+
 - Replace workspace-root install commands with package-source setup guidance.
 - Report compensation retries that remain incomplete as failed recovery work.
 - Reject UTF-8-invalid revision and idempotency values and normalize malformed persisted state.
